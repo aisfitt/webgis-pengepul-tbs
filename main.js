@@ -5,9 +5,14 @@
    ===================================================================== */
 const KOTA_ANALISIS = 'Kota Pekanbaru';
 const LUAS_PEKANBARU_KM2 = 626.29;   // luas poligon batas HDX/BPS, sama dengan yang dipakai di ArcMap
-const HARGA_ACUAN = 3719.99;         // Disbun Riau mitra swadaya umur 9 th, periode 11–17 Nov 2026 (cek dokumen resmi)
+// Harga acuan mingguan Disbun Riau: nilainya dibaca dari data/harga_acuan.json (cukup ubah berkas itu tiap minggu).
+let HARGA_ACUAN = 3719.99;
+let ACUAN_INFO = { periode: '11–17 November 2026', sumber: 'Disbun Riau, mitra swadaya umur tanam 9 tahun' };
 const HARI_LAMA = 7;                 // harga yang tidak diperbarui > 7 hari diberi peringatan
-const FAKTOR_RUTE = 1.3;             // perkiraan jarak jalan dari jarak garis lurus (sementara, nanti jarak rute)
+const FAKTOR_RUTE = 1.3;             // cadangan: perkiraan jarak jalan = garis lurus × 1,3, dipakai hanya bila layanan routing tidak dapat dihubungi
+const URL_ROUTING = 'https://router.project-osrm.org/table/v1/driving/';   // routing berbasis data OpenStreetMap (OSRM)
+const WAKTU_ROUTING_MS = 7000;
+const RASIO_RUTE_MAKS = 3;           // rute jalan > 3x garis lurus dianggap tidak wajar (mis. jalan di data OSM terputus): pakai perkiraan
 const JUMLAH_TERDEKAT = 8;           // pengepul terdekat yang dibandingkan
 const JUMLAH_TAMPIL = 5;             // pengepul yang ditampilkan di daftar rekomendasi
 const KABKOTA_RIAU = ['Kota Pekanbaru','Kota Dumai','Kampar','Siak','Pelalawan','Rokan Hulu','Rokan Hilir',
@@ -34,6 +39,10 @@ const hargaBersih = (harga, biayaJemput) => harga - (biayaJemput || 0);
 
 // Teks kecil yang dipakai berulang
 const teksUmurHarga = p => 'Harga per ' + tglIndo(p.tanggal) + ' (' + (umurHari(p.tanggal) === 0 ? 'hari ini' : umurHari(p.tanggal) + ' hari lalu') + ')';
+const teksPks = p => p.pks_tujuan ? esc(p.pks_tujuan) : '<span class="abu">belum diisi pengepul</span>';
+const badgeKedaluwarsa = p => hargaLama(p.tanggal) ? ' <span class="badge kdl">Kedaluwarsa</span>' : '';
+// Titik di luar Kota Pekanbaru hanya contoh sebaran (analisis spasial hanya untuk Kota Pekanbaru)
+const labelSampel = p => dalamPekanbaru(p) ? '' : '<div class="abu kecil">Titik sampel: di luar area analisis spasial (Kota Pekanbaru).</div>';
 const teksJemput = p => p.tarif_jemput ? 'Dijemput, biaya ' + rp(p.tarif_jemput) + '/kg' : 'Tidak menjemput (antar sendiri)';
 function teksTelepon(p) {
   if (!p.telepon) return '–';
@@ -65,7 +74,8 @@ const kotakWarna = (w, garis, bulat) => '<i style="background:' + w + (garis ? '
 function renderLegend() {
   let h = '<b class="leg-judul">Keterangan</b><div class="isi-leg">' +
     kotakWarna('#2e7d32', null, true) + 'Pengepul TBS<br>' +
-    (posisi ? kotakWarna('#c62828', null, true) + 'Paling untung<br>' + kotakWarna('#f9a825', null, true) + 'Pilihan lain (nomor = urutan)<br>' +
+    ((Backend.belumTerverifikasi && Backend.belumTerverifikasi().length) ? kotakWarna('#9e9e9e', null, true) + 'Belum terverifikasi (hanya Anda yang melihat)<br>' : '') +
+    ((posisi && tabAktif === 't1') ? kotakWarna('#c62828', null, true) + 'Paling untung<br>' + kotakWarna('#f9a825', null, true) + 'Pilihan lain (nomor = urutan)<br>' +
               kotakWarna('#1565c0', null, true) + 'Lokasi kebun Anda<br>' : '');
   const aktif = k => lapisan[k] && map.hasLayer(lapisan[k]);
   if (aktif('usulan')) h += '<span class="leg-bintang">&#9733;</span>Usulan titik pengumpulan<br>';
@@ -90,6 +100,10 @@ const LAPISAN_INFO = [
   ['jangkauan', 'Jangkauan pengepul']];
 let G = {};               // GeoJSON hasil ArcMap + angka hasil analisis
 const lapisan = {};       // kunci -> layer Leaflet
+// Pilihan layer analisis oleh pengguna (diingat). Layer hanya benar-benar ada di peta saat tab Peta Wilayah terbuka.
+const pilihanLapisan = { batas: true, usulan: true, belum: true, kebun: false, jangkauan: false };
+let tabAktif = 't1';      // tab yang sedang terbuka: t1 Jual TBS | t2 Peta Wilayah | t3 Pengepul | t4 Tentang
+const vistaTab = {};      // posisi/zoom peta terakhir per tab, dipulihkan saat kembali ke tab itu
 
 async function ambil(url) {
   try { const r = await fetch(url); if (r.ok === false) return null; return await r.json(); } catch (e) { return null; }
@@ -125,20 +139,36 @@ async function muatAnalisis() {
 }
 
 function setLapisan(k, on) {
-  const l = lapisan[k]; if (!l) return;
-  if (on && !map.hasLayer(l)) l.addTo(map); else if (!on && map.hasLayer(l)) map.removeLayer(l);
-  URUTAN_LAPISAN.forEach(x => lapisan[x] && map.hasLayer(lapisan[x]) && lapisan[x].bringToFront());
+  if (!lapisan[k]) return;
+  pilihanLapisan[k] = on;
+  terapkanTampilan();
   const cb = document.querySelector('#lapisanToggle .chip[data-k="' + k + '"]'); if (cb) cb.classList.toggle('on', on);
-  renderLegend();
+}
+// Satu tempat yang menentukan apa yang tampil di peta menurut tab aktif:
+//  - Jual TBS: lokasi kebun, garis dan nomor rekomendasi (TANPA layer analisis Pekanbaru)
+//  - Peta Wilayah: layer analisis sesuai pilihan (TANPA lokasi kebun dan rekomendasi, karena lokasi bisa di luar Pekanbaru)
+//  - Tab lain: hanya titik pengepul biasa
+function terapkanTampilan() {
+  const wilayah = tabAktif === 't2';
+  Object.keys(lapisan).forEach(k => {
+    const mau = wilayah && pilihanLapisan[k];
+    if (mau && !map.hasLayer(lapisan[k])) lapisan[k].addTo(map);
+    else if (!mau && map.hasLayer(lapisan[k])) map.removeLayer(lapisan[k]);
+  });
+  URUTAN_LAPISAN.forEach(x => lapisan[x] && map.hasLayer(lapisan[x]) && lapisan[x].bringToFront());
+  if (tabAktif === 't1') { if (!map.hasLayer(lPosisi)) lPosisi.addTo(map); }
+  else if (map.hasLayer(lPosisi)) map.removeLayer(lPosisi);
+  document.querySelectorAll('#lapisanToggle .chip').forEach(c => c.classList.toggle('on', !!pilihanLapisan[c.dataset.k]));
+  gambar(); renderLegend();
 }
 function renderToggle() {
   const box = $('lapisanToggle'); if (!box) return;
   const ada = LAPISAN_INFO.filter(([k]) => lapisan[k]);
   if (!ada.length) { box.innerHTML = '<div class="note">Peta hasil analisis belum tersedia.</div>'; return; }
   box.innerHTML = '<div class="note kecil">Tampilkan di peta:</div><div class="chips">' + ada.map(([k, t]) =>
-    '<button class="chip' + (map.hasLayer(lapisan[k]) ? ' on' : '') + '" data-k="' + k + '">' + esc(t) + '</button>').join('') +
+    '<button class="chip' + (pilihanLapisan[k] ? ' on' : '') + '" data-k="' + k + '">' + esc(t) + '</button>').join('') +
     '</div><span class="link" id="btnZoomPkb">Lihat seluruh Kota Pekanbaru</span>';
-  box.querySelectorAll('.chip').forEach(c => c.onclick = () => setLapisan(c.dataset.k, !map.hasLayer(lapisan[c.dataset.k])));
+  box.querySelectorAll('.chip').forEach(c => c.onclick = () => setLapisan(c.dataset.k, !pilihanLapisan[c.dataset.k]));
   $('btnZoomPkb').onclick = zoomPekanbaru;
 }
 const zoomPekanbaru = () => lapisan.batas && map.fitBounds(lapisan.batas.getBounds().pad(0.05));
@@ -185,27 +215,40 @@ const pinIcon = (warna, teks) => L.divIcon({ className: '',
   iconSize: teks ? [24, 24] : [16, 16], iconAnchor: teks ? [12, 12] : [8, 8], popupAnchor: [0, -10] });
 
 function popupHtml(p) {
-  const o = hasilTerakhir.find(x => x.p.id === p.id) || (posisi ? hitung(p) : null);
+  const adaPosisi = posisi && tabAktif === 't1';
+  const o = adaPosisi ? (hasilTerakhir.find(x => x.p.id === p.id) || hitung(p)) : null;
   return '<b>' + esc(p.nama) + '</b><br><small>' + esc(p.lokasi) + ', ' + esc(p.kabkota) + '</small>' +
     '<table class="info">' +
     '<tr><td>Harga beli</td><td><b>' + rp(p.harga) + '/kg</b></td></tr>' +
     '<tr><td>Jemput</td><td>' + teksJemput(p) + '</td></tr>' +
-    (o ? '<tr><td>Harga bersih</td><td><b>' + rp(o.bersih) + '/kg</b></td></tr><tr><td>Jarak dari Anda</td><td>± ' + km1(o.jr) + ' km</td></tr>' : '') +
+    (o ? '<tr><td>Harga bersih</td><td><b>' + rp(o.bersih) + '/kg</b></td></tr><tr><td>Jarak dari Anda</td><td>' + teksJarak(o) + '</td></tr>' : '') +
+    '<tr><td>PKS tujuan</td><td>' + teksPks(p) + '</td></tr>' +
     '<tr><td>Kapasitas</td><td>' + p.kapasitas + ' ton/hari</td></tr>' +
     '<tr><td>Telepon</td><td>' + teksTelepon(p) + '</td></tr></table>' +
-    '<small class="' + (hargaLama(p.tanggal) ? 'lama' : 'abu') + '">' + teksUmurHarga(p) + (hargaLama(p.tanggal) ? '. Harga mungkin sudah berubah, hubungi pengepul.' : '') + '</small>' +
-    (posisi ? '<br><a href="' + urlRute(p) + '" target="_blank" rel="noopener">Petunjuk arah (Google Maps)</a>' : '');
+    '<small class="' + (hargaLama(p.tanggal) ? 'lama' : 'abu') + '">' + teksUmurHarga(p) + badgeKedaluwarsa(p) + (hargaLama(p.tanggal) ? '. Harga mungkin sudah berubah, hubungi pengepul.' : '') + '</small>' + labelSampel(p) +
+    (adaPosisi ? '<br><a href="' + urlRute(p) + '" target="_blank" rel="noopener">Petunjuk arah (Google Maps)</a>' : '');
 }
 const filtered = () => { const k = $('filterKab').value; return rows.filter(r => !k || r.kabkota === k); };
 const urlRute = p => 'https://www.google.com/maps/dir/?api=1&origin=' + posisi.lat + ',' + posisi.lng + '&destination=' + p.lat + ',' + p.lng;
 
+const pinBelum = L.divIcon({ className: '', html: '<div class="pin belum"></div>', iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -10] });
+function popupBelum(p) {
+  return '<b>' + esc(p.nama) + '</b> <span class="badge ' + (p.status === 'ditolak' ? 'tolak' : 'tunggu') + '">' +
+    (p.status === 'ditolak' ? 'Ditolak' : 'Belum terverifikasi') + '</span><br><small>' + esc(p.lokasi) + ', ' + esc(p.kabkota) + '</small>' +
+    '<table class="info"><tr><td>Harga beli</td><td><b>' + rp(p.harga) + '/kg</b></td></tr><tr><td>Jemput</td><td>' + teksJemput(p) + '</td></tr>' +
+    '<tr><td>PKS tujuan</td><td>' + teksPks(p) + '</td></tr></table>' +
+    '<small class="lama">Belum tampil untuk petani dan belum dipakai dalam analisis. Hanya admin dan pemilik usaha yang melihat titik ini.</small>';
+}
 function gambar() {
   lPengepul.clearLayers();
+  (Backend.belumTerverifikasi ? Backend.belumTerverifikasi() : []).forEach(p => {   // diberi label di peta (hanya untuk admin/pemilik)
+    L.marker([p.lat, p.lng], { icon: pinBelum, zIndexOffset: -500 }).bindPopup(popupBelum(p)).addTo(lPengepul);
+  });
   filtered().forEach(p => {
-    const urut = hasilTerakhir.findIndex(o => o.p.id === p.id);
+    const urut = tabAktif === 't1' ? hasilTerakhir.findIndex(o => o.p.id === p.id) : -1;
     const icon = urut === 0 ? pinIcon('#c62828', '1') : urut > 0 ? pinIcon('#f9a825', String(urut + 1))
                : pinIcon('#2e7d32');
-    const m = L.marker([p.lat, p.lng], { icon, zIndexOffset: urut >= 0 ? 1000 - urut : 0, opacity: posisi && urut < 0 ? 0.6 : 1 })
+    const m = L.marker([p.lat, p.lng], { icon, zIndexOffset: urut >= 0 ? 1000 - urut : 0, opacity: tabAktif === 't1' && posisi && urut < 0 ? 0.6 : 1 })
       .bindPopup(() => popupHtml(p));
     m.addTo(lPengepul); markerById[p.id] = m;
   });
@@ -213,15 +256,70 @@ function gambar() {
 
 
 /* ---------- BAGIAN 4: lokasi pengguna dan rekomendasi ---------- */
+let sumberJarak = 'perkiraan';      // 'rute' = jarak lewat jalan (OSRM) | 'menghitung' | 'perkiraan' (cadangan)
+let nomorHitung = 0;                // penanda agar hasil routing yang terlambat tidak menimpa pencarian yang lebih baru
+const cacheRute = {};
+const teksJarak = (o, singkat) => '± ' + km1(o.jr) + ' km' + (singkat ? '' : (o.rute ? ' lewat jalan' : ' (perkiraan)'));
 function hitung(p) {
   const j = haversine(posisi.lat, posisi.lng, p.lat, p.lng);
-  return { p, j, jr: j * FAKTOR_RUTE, bersih: hargaBersih(p.harga, p.tarif_jemput) };
+  return { p, j, jr: j * FAKTOR_RUTE, rute: false, bersih: hargaBersih(p.harga, p.tarif_jemput) };
 }
-// 1) ambil 8 pengepul terdekat  2) harga bersih = harga beli - biaya jemput
-// 3) urutkan dari harga bersih tertinggi; bila sama, yang lebih dekat dulu
-function rekomendasi(daftar) {
-  return daftar.map(hitung).sort((a, b) => a.j - b.j).slice(0, JUMLAH_TERDEKAT)
-    .sort((a, b) => (b.bersih - a.bersih) || (a.j - b.j)).slice(0, JUMLAH_TAMPIL);
+const urutHargaBersih = (a, b) => (b.bersih - a.bersih) || (a.jr - b.jr);
+// Tahap 1 (langsung): saring JUMLAH_TERDEKAT pengepul terdekat dengan rumus Haversine, jarak sementara = perkiraan
+// Tahap 2 (cadangan sambungan, di bawah): jarak diganti jarak rute jalan dari layanan routing OpenStreetMap
+// Harga bersih = harga beli - biaya jemput; urut dari harga bersih tertinggi, bila sama yang lebih dekat dulu
+function terdekatHaversine(daftar) {
+  return daftar.map(hitung).sort((a, b) => a.j - b.j).slice(0, JUMLAH_TERDEKAT);
+}
+// Tampilkan JUMLAH_TAMPIL teratas menurut harga bersih. Bila pengepul terdekat tidak termasuk, ia ditambahkan di urutan terakhir
+function pilihTampil(kandidat) {
+  if (!kandidat.length) return [];
+  const dekat = kandidat.reduce((a, b) => (b.jr < a.jr ? b : a));
+  const hasil = kandidat.slice().sort(urutHargaBersih).slice(0, JUMLAH_TAMPIL);
+  if (!hasil.includes(dekat)) hasil.push(dekat);
+  return hasil;
+}
+function rekomendasi(daftar) { return pilihTampil(terdekatHaversine(daftar)); }
+// Jarak rute jalan dari lokasi pengguna ke kandidat (satu panggilan "table" OSRM). Mengembalikan meter per kandidat atau null.
+async function ambilJarakRute(asal, kandidat) {
+  const kunci = asal.lat.toFixed(5) + ',' + asal.lng.toFixed(5) + '|' + kandidat.map(o => o.p.id).join(',');
+  if (cacheRute[kunci]) return cacheRute[kunci];
+  const koordinat = [asal].concat(kandidat.map(o => o.p)).map(t => t.lng.toFixed(6) + ',' + t.lat.toFixed(6)).join(';');
+  const url = URL_ROUTING + koordinat + '?sources=0&annotations=distance';
+  const kontrol = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const henti = kontrol ? setTimeout(() => kontrol.abort(), WAKTU_ROUTING_MS) : null;
+  try {
+    const r = await fetch(url, kontrol ? { signal: kontrol.signal } : undefined);
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (d.code !== 'Ok' || !d.distances || !d.distances[0]) return null;
+    const hasil = d.distances[0].slice(1);
+    if (hasil.length !== kandidat.length) return null;
+    return (cacheRute[kunci] = hasil);
+  } catch (e) { console.warn('Routing tidak tersedia, memakai perkiraan jarak.', e); return null; }
+  finally { if (henti) clearTimeout(henti); }
+}
+// Hitung rekomendasi: tampil dulu dengan jarak perkiraan, lalu diperbarui bila jarak rute berhasil diambil
+async function perbaruiRekomendasi(zoom) {
+  const nomor = ++nomorHitung;
+  if (!posisi) { hasilTerakhir = []; sumberJarak = 'perkiraan'; tampilkanHasil(zoom); return; }
+  const kandidat = terdekatHaversine(filtered());
+  sumberJarak = kandidat.length ? 'menghitung' : 'perkiraan';
+  hasilTerakhir = pilihTampil(kandidat);
+  tampilkanHasil(zoom);
+  if (!kandidat.length) return;
+  const jarak = await ambilJarakRute(posisi, kandidat);
+  if (nomor !== nomorHitung || !posisi) return;               // pengguna sudah memilih lokasi lain
+  if (jarak) {
+    // per pengepul: pakai jarak rute hanya bila wajar; bila tidak ada / terlalu panjang dari garis lurus, tetap pakai perkiraan
+    kandidat.forEach((o, i) => {
+      const km = jarak[i] === null ? NaN : jarak[i] / 1000;
+      if (isFinite(km) && km <= o.j * RASIO_RUTE_MAKS) { o.jr = km; o.rute = true; }
+    });
+    sumberJarak = kandidat.some(o => o.rute) ? 'rute' : 'perkiraan';
+  } else sumberJarak = 'perkiraan';
+  hasilTerakhir = pilihTampil(kandidat);
+  tampilkanHasil(false);
 }
 
 function isiFilter() {
@@ -239,13 +337,16 @@ function setPosisi(lat, lng) {
 }
 
 // Hitung ulang rekomendasi, gambar ulang peta, dan isi panel. zoom=true: peta menyesuaikan ke lokasi pengguna.
-function perbarui(zoom) {
-  hasilTerakhir = posisi ? rekomendasi(filtered()) : [];
+function perbarui(zoom) { perbaruiRekomendasi(zoom).catch(e => console.error(e)); }
+function tampilkanHasil(zoom) {
   gambar(); renderHasil(); renderLegend();
   lPosisi.clearLayers();
   if (!posisi) return;
-  L.circleMarker([posisi.lat, posisi.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#1565c0', fillOpacity: 1 })
-    .bindTooltip('Lokasi kebun Anda', { direction: 'top' }).addTo(lPosisi);
+    L.circleMarker([posisi.lat, posisi.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#1565c0', fillOpacity: 1,
+      bubblingMouseEvents: false })   // supaya klik di titik ini tidak ikut memindahkan lokasi
+    .bindPopup('<b>Lokasi kebun Anda</b><br><button class="act sek" id="btnHapusTitik" style="margin-top:6px">Hapus lokasi ini</button>')
+    .on('popupopen', () => { const b = document.getElementById('btnHapusTitik'); if (b) b.onclick = hapusLokasi; })
+    .addTo(lPosisi);
   hasilTerakhir.forEach((o, i) => L.polyline([[posisi.lat, posisi.lng], [o.p.lat, o.p.lng]],
     { color: i === 0 ? '#c62828' : '#f9a825', weight: i === 0 ? 3 : 1.5, dashArray: '6 6', opacity: 0.9 }).addTo(lPosisi));
   if (zoom && hasilTerakhir.length)
@@ -260,7 +361,7 @@ function tombolKontak(p) {
                : '<span class="tanpa-telp">Nomor tidak dicantumkan</span>') +
     '<a class="tombol abu" href="' + urlRute(p) + '" target="_blank" rel="noopener">Arah</a></div>';
 }
-const infoTanggal = p => '<div class="' + (hargaLama(p.tanggal) ? 'lama' : 'abu') + ' kecil">Harga per ' + tglIndo(p.tanggal) +
+const infoTanggal = p => '<div class="' + (hargaLama(p.tanggal) ? 'lama' : 'abu') + ' kecil">Harga per ' + tglIndo(p.tanggal) + badgeKedaluwarsa(p) +
   (hargaLama(p.tanggal) ? ' · tanyakan harga terbaru sebelum menjual' : '') + '</div>';
 
 // Pilihan terbaik: kartu besar dengan angka uang yang diterima
@@ -269,13 +370,14 @@ function kartuTerbaik(o) {
   return '<div class="kartu terbaik" data-id="' + p.id + '">' +
     '<div class="label-atas">Paling untung</div>' +
     '<div class="judul">' + esc(p.nama) + '</div>' +
-    '<div class="sub">' + esc(p.lokasi) + ', ' + esc(p.kabkota) + ' · ± ' + km1(o.jr) + ' km</div>' +
+    '<div class="sub">' + esc(p.lokasi) + ', ' + esc(p.kabkota) + ' · ' + teksJarak(o) + '</div>' +
     '<div class="uang"><small>Uang diterima per kg</small><b>' + rp(o.bersih) + '</b></div>' +
     '<div class="rincian">Harga beli ' + rp(p.harga) + (p.tarif_jemput ? ' − jemput ' + rp(p.tarif_jemput) : ' · antar sendiri') + '</div>' +
-    bandingTerdekat(o) + infoTanggal(p) + tombolKontak(p) + '</div>';
+    '<div class="pks">PKS tujuan: ' + teksPks(p) + ' · ' + p.kapasitas + ' ton/hari</div>' +
+    bandingTerdekat(o) + infoTanggal(p) + labelSampel(p) + tombolKontak(p) + '</div>';
 }
 // Bila pilihan paling untung bukan yang terdekat, tunjukkan selisihnya supaya petani bisa menimbang jarak
-const terdekat = () => hasilTerakhir.reduce((a, b) => (b.j < a.j ? b : a), hasilTerakhir[0]);
+const terdekat = () => hasilTerakhir.reduce((a, b) => (b.jr < a.jr ? b : a), hasilTerakhir[0]);
 function bandingTerdekat(o) {
   const t = terdekat();
   if (!t || t.p.id === o.p.id || o.bersih <= t.bersih) return '';
@@ -287,10 +389,11 @@ function barisLain(o, i) {
   const p = o.p;
   return '<details class="baris-lain" data-id="' + p.id + '"><summary>' +
     '<span class="no">' + (i + 1) + '</span><span class="nama">' + esc(p.nama) + (terdekat().p.id === p.id ? ' <span class="badge biru">Terdekat</span>' : '') +
-    '<small>± ' + km1(o.jr) + ' km · ' + esc(p.kabkota) + '</small></span>' +
+    '<small>' + teksJarak(o, true) + ' · ' + esc(p.kabkota) + '</small></span>' +
     '<span class="nilai">' + rp(o.bersih) + '<small>/kg</small></span></summary>' +
     '<div class="isi"><div class="rincian">Harga beli ' + rp(p.harga) + (p.tarif_jemput ? ' − jemput ' + rp(p.tarif_jemput) : ' · antar sendiri') + '</div>' +
-    infoTanggal(p) + tombolKontak(p) + '</div></details>';
+    '<div class="pks">PKS tujuan: ' + teksPks(p) + ' · ' + p.kapasitas + ' ton/hari</div>' +
+    infoTanggal(p) + labelSampel(p) + tombolKontak(p) + '</div></details>';
 }
 
 function renderHasil() {
@@ -301,11 +404,13 @@ function renderHasil() {
   box.innerHTML = kartuJangkauan() + kartuTerbaik(hasilTerakhir[0]) +
     (hasilTerakhir.length > 1 ? '<h4 class="sub-judul">Pilihan lain di sekitar Anda</h4>' + hasilTerakhir.slice(1).map((o, i) => barisLain(o, i + 1)).join('') : '') +
     '<details class="lipat"><summary>Bagaimana urutannya dihitung?</summary><div class="note">Uang diterima per kg = harga beli − biaya jemput per kg. ' +
-    'Kami membandingkan ' + JUMLAH_TERDEKAT + ' pengepul terdekat lalu menampilkan ' + JUMLAH_TAMPIL + ' yang paling untung. ' +
-    'Jarak masih perkiraan (garis lurus × ' + FAKTOR_RUTE + ').</div></details>';
-  if ($('btnLihatJangkauan')) $('btnLihatJangkauan').onclick = () => { setLapisan('batas', true); setLapisan('jangkauan', true); };
+    'Kami membandingkan ' + JUMLAH_TERDEKAT + ' pengepul terdekat lalu menampilkan ' + JUMLAH_TAMPIL + ' yang paling untung. Bila pengepul terdekat belum termasuk, ia ditambahkan di urutan terakhir. ' +
+    (sumberJarak === 'rute' ? 'Jarak adalah jarak lewat jalan menurut layanan routing OpenStreetMap.'
+      : sumberJarak === 'menghitung' ? 'Jarak lewat jalan sedang dihitung...'
+      : 'Layanan routing tidak dapat dihubungi, jadi jarak berupa perkiraan (garis lurus × ' + FAKTOR_RUTE + ').') + '</div></details>';
+  if ($('btnLihatJangkauan')) $('btnLihatJangkauan').onclick = () => { pilihanLapisan.batas = true; pilihanLapisan.jangkauan = true; bukaTab('t2'); zoomPekanbaru(); };
   if ($('btnUsulan')) $('btnUsulan').onclick = () => {
-    const s = statusJangkauan(posisi.lat, posisi.lng); setLapisan('usulan', true);
+    const s = statusJangkauan(posisi.lat, posisi.lng); pilihanLapisan.usulan = true; bukaTab('t2');
     lapisan.usulan.eachLayer(l => { if (l.feature.properties.no === s.usulan.p.no) { map.setView(l.getLatLng(), 13); l.openPopup(); } });
   };
   // ketuk kartu/baris: sorot pengepul di peta
@@ -327,9 +432,19 @@ $('btnLokasi').onclick = cariGps;
 $('btnLokasiLagi').onclick = cariGps;
 map.on('click', e => {
   if (pilihLokasi) { setLokasiForm(e.latlng.lat, e.latlng.lng, null); return; }
-  if (!$('p1').classList.contains('on')) $('t1').click();
+  if (tabAktif === 't2') return;     // tab Peta Wilayah hanya untuk melihat analisis, klik peta tidak memilih lokasi kebun
+  if (tabAktif !== 't1') bukaTab('t1');
   setPosisi(e.latlng.lat, e.latlng.lng);
 });
+function hapusLokasi() {
+  posisi = null;
+  map.closePopup();
+  perbarui();
+  const f = filtered();
+  if (f.length) map.fitBounds(L.latLngBounds(f.map(p => [p.lat, p.lng])).pad(0.3), { maxZoom: 11 });
+  else map.setView([0.65, 101.7], 8);
+}
+$('btnLokasiHapus').onclick = hapusLokasi;
 
 
 /* ---------- BAGIAN 5: statistik untuk tab Analisis ---------- */
@@ -360,7 +475,7 @@ function analisis() {
     '<div><b>' + rows.length + '</b>pengepul terdata</div><div><b>' + new Set(rows.map(r => r.kabkota)).size + '</b>kabupaten/kota</div>' +
     '<div><b>' + rp(rata(harga)) + '</b>rata-rata harga beli/kg</div><div><b>' + jemput.length + '</b>pengepul menjemput</div>';
   $('acuan').innerHTML = 'Rata-rata harga beli pengepul <b>' + rp(Math.abs(rata(harga) - HARGA_ACUAN)) + '/kg ' +
-    (rata(harga) < HARGA_ACUAN ? 'di bawah' : 'di atas') + '</b> harga acuan Disbun Riau (' + rp(HARGA_ACUAN) + '/kg, periode 11–17 Nov 2026). ' +
+    (rata(harga) < HARGA_ACUAN ? 'di bawah' : 'di atas') + '</b> harga acuan (' + rp(HARGA_ACUAN) + '/kg; ' + esc(ACUAN_INFO.sumber) + ', periode ' + esc(ACUAN_INFO.periode) + '). Harga acuan hanya pembanding, tidak dipakai dalam urutan rekomendasi. ' +
     'Rata-rata biaya jemput ' + (jemput.length ? rp(rata(jemput.map(r => r.tarif_jemput))) + '/kg.' : '–.');
 
   const rek = {}; rows.forEach(r => (rek[r.kabkota] = rek[r.kabkota] || []).push(r.harga));
@@ -380,7 +495,8 @@ function renderANN(pek) {
       '<table><tr><th>n (pengepul di dalam batas kota)</th><td>' + A.n + '</td></tr><tr><th>D̄<sub>O</sub> (m)</th><td>' + A.do_m.toLocaleString('id-ID') + '</td></tr>' +
       '<tr><th>D̄<sub>E</sub> (m)</th><td>' + A.de_m.toLocaleString('id-ID') + '</td></tr><tr><th>NNR</th><td>' + angkaID(A.nnr) + '</td></tr>' +
       '<tr><th>z-score</th><td>' + angkaID(A.z) + '</td></tr><tr><th>p-value</th><td>' + angkaID(A.p) + '</td></tr></table>' +
-      '<div class="note">Pola sebaran: <b>' + esc(A.pola) + '</b> (p &gt; 0,05). Luas wilayah ' + angkaID(A.luas_km2) + ' km². Hasil ArcMap 10.8.</div>';
+      '<div class="note">Pola sebaran: <b>' + esc(A.pola) + '</b> (p ' + (A.p < 0.05 ? '&lt;' : '&ge;') + ' 0,05). Luas wilayah ' + angkaID(A.luas_km2) + ' km². Hasil ArcMap 10.8.</div>' +
+      (A.n < 30 ? '<div class="note kecil">Catatan: jumlah titik masih sedikit (n = ' + A.n + '), sehingga ANN kurang andal untuk menyimpulkan pola. Hasil ini dibaca bersama peta kepadatan (KDE) dan akan lebih kuat bila data pengepul bertambah.</div>' : '');
     return A;
   }
   if (pek.length < 3) { $('nnr').innerHTML = '<div class="note">Titik di Kota Pekanbaru belum cukup.</div>'; return; }
@@ -582,6 +698,7 @@ function halamanPengepul() {
     '<div class="baris"><label>Harga beli (Rp/kg)<input type="number" id="f_harga" value="' + (r.harga ?? '') + '"></label><label>Biaya jemput (Rp/kg)<input type="number" id="f_tarif" step="5" value="' + (r.tarif_jemput ?? '') + '"></label></div>' +
     '<div class="note">Isi biaya jemput 0 bila petani mengantar sendiri.</div>' +
     '<label>Kapasitas (ton/hari)<input type="number" id="f_kap" value="' + (r.kapasitas ?? '') + '"></label>' +
+    '<label>PKS tujuan (pabrik tempat TBS dijual, boleh dikosongkan)<input type="text" id="f_pks" maxlength="100" placeholder="Contoh: PKS PT ... , Kampar" value="' + esc(r.pks_tujuan || '') + '"></label>' +
     '<label>Lokasi usaha</label><div class="baris"><button class="act sek" id="btnGps">Pakai GPS HP</button><button class="act sek" id="btnPeta">' + (pilihLokasi ? 'Selesai memilih' : 'Pilih di peta') + '</button></div>' +
     '<div class="baris"><input type="text" id="f_lat" readonly placeholder="latitude" value="' + (isFinite(formLok.lat) ? formLok.lat.toFixed(6) : '') + '"><input type="text" id="f_lng" readonly placeholder="longitude" value="' + (isFinite(formLok.lng) ? formLok.lng.toFixed(6) : '') + '"></div>' +
     '<div class="note" id="f_info">' + (pilihLokasi ? 'Ketuk titik di peta atau geser pin.' : 'Berdiri di lokasi usaha lalu tekan "Pakai GPS HP", atau pilih di peta.') + '</div>' +
@@ -609,7 +726,7 @@ function pasangPengepul() {
       const tombol = $('btnHargaCepat'); tombol.disabled = true; tombol.textContent = 'Menyimpan...';
       try {
         await Backend.simpan(user.uid, { nama: r.nama, kabkota: r.kabkota, lokasi: r.lokasi, harga, tarif_jemput: tarif,
-          kapasitas: r.kapasitas, lat: r.lat, lng: r.lng, selisih_harga: harga - HARGA_ACUAN, tampil_telepon: r.tampil_telepon, setuju: true });
+          kapasitas: r.kapasitas, pks_tujuan: r.pks_tujuan, lat: r.lat, lng: r.lng, selisih_harga: harga - HARGA_ACUAN, tampil_telepon: r.tampil_telepon, setuju: true });
         pesanAkun = { jenis: 'ok', teks: 'Harga ' + rp(harga) + '/kg tersimpan' + (r.status === 'terverifikasi' ? ' dan langsung tampil di peta.' : '. Tampil setelah diperiksa admin.') };
         muatUlang();
       } catch (e) { tampilPesan('q_pesan', 'err', e.message); tombol.disabled = false; tombol.textContent = 'Simpan harga'; return; }
@@ -634,7 +751,7 @@ function pasangPengepul() {
     try {
       const lat = formLok.lat, lng = formLok.lng, harga = angka('f_harga'), punya = Backend.milik(user.uid);
       const r = await Backend.simpan(user.uid, { nama: nilai('f_nama'), kabkota: nilai('f_kab'), lokasi: nilai('f_lok'), harga, tarif_jemput: angka('f_tarif'),
-        kapasitas: angka('f_kap'), lat, lng, selisih_harga: harga - HARGA_ACUAN,
+        kapasitas: angka('f_kap'), pks_tujuan: nilai('f_pks'), lat, lng, selisih_harga: harga - HARGA_ACUAN,
         tampil_telepon: $('f_tel').checked, setuju: $('f_setuju').checked });
       pesanAkun = { jenis: 'ok', teks: r.status === 'terverifikasi' ? 'Data usaha tersimpan dan langsung tampil di peta.'
         : 'Data tersimpan. ' + (punya && punya.status === 'terverifikasi' ? 'Lokasi berubah, jadi admin memeriksa ulang sebelum tampil di peta.' : 'Menunggu pemeriksaan admin sebelum tampil di peta.') }; modeUsaha = null;
@@ -662,13 +779,44 @@ function halamanAdmin() {
     '</table><div class="note">Hubungi nomor WA pemohon dan pastikan ia memang pemilik usaha sebelum menyetujui.</div>' : '';
   const blokImpor = data.length ? '' : '<div class="langkah"><b>Database masih kosong</b><div class="note">Masukkan 41 data hasil kuesioner (data/pengepul.geojson) ke Firestore. Cukup sekali.</div>' +
     '<button class="act" id="btnImpor">Impor data kuesioner</button></div>';
-  return '<div class="akun-bar"><span>Admin · <b>' + esc(user.email) + '</b></span><span class="link" id="btnKeluar">Keluar</span></div>' + pesanHtml() + blokImpor +
+  const opsiKabA = '<option value="">– pilih –</option>' + KABKOTA_RIAU.map(k => '<option>' + k + '</option>').join('');
+  const formTambah = '<details class="lipat"><summary>Tambah data awal dari instansi</summary>' +
+    '<div class="note">Untuk pengepul yang datanya diperoleh dari dinas perkebunan, kecamatan, atau kelurahan. Data langsung berstatus terverifikasi.</div>' +
+    '<label>Nama usaha<input type="text" id="a_nama"></label>' +
+    '<div class="baris"><label>Kabupaten/kota<select id="a_kab">' + opsiKabA + '</select></label><label>Kecamatan/desa<input type="text" id="a_lok"></label></div>' +
+    '<div class="baris"><label>Harga beli (Rp/kg)<input type="number" id="a_harga"></label><label>Biaya jemput (Rp/kg)<input type="number" id="a_tarif" step="5" value="0"></label></div>' +
+    '<div class="baris"><label>Kapasitas (ton/hari)<input type="number" id="a_kap"></label><label>Nomor telepon (opsional)<input type="tel" id="a_tel" placeholder="08123456789"></label></div>' +
+    '<label>PKS tujuan (opsional)<input type="text" id="a_pks" maxlength="100"></label>' +
+    '<label>Sumber data<input type="text" id="a_sumber" placeholder="Contoh: Disbun Kota Pekanbaru, surat tgl ..."></label>' +
+    '<label>Lokasi usaha</label><button class="act sek" id="btnPeta">' + (pilihLokasi ? 'Selesai memilih' : 'Pilih di peta') + '</button>' +
+    '<div class="baris"><input type="text" id="f_lat" readonly placeholder="latitude" value="' + (isFinite(formLok.lat) ? formLok.lat.toFixed(6) : '') + '"><input type="text" id="f_lng" readonly placeholder="longitude" value="' + (isFinite(formLok.lng) ? formLok.lng.toFixed(6) : '') + '"></div>' +
+    '<div class="note" id="f_info">Tekan "Pilih di peta", lalu ketuk titik di peta atau geser pin.</div>' +
+    '<div id="a_pesan"></div><button class="act" id="btnTambahAdmin">Simpan data</button></details>';
+  return '<div class="akun-bar"><span>Admin · <b>' + esc(user.email) + '</b></span><span class="link" id="btnKeluar">Keluar</span></div>' + pesanHtml() + blokImpor + formTambah +
     '<div class="kpi"><div><b>' + hitung('menunggu') + '</b>usaha baru menunggu</div><div><b>' + klaim.length + '</b>permintaan klaim</div><div><b>' + hitung('terverifikasi') + '</b>tampil di peta</div></div>' + blokKlaim +
     (data.length ? '<h4>Data pengepul (' + data.length + ')</h4><table><thead><tr><th>Pengepul</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + baris + '</tbody></table>' +
     '<div class="note">Hanya data terverifikasi yang tampil di peta dan dipakai dalam analisis.</div>' : '');
 }
 function pasangAdmin() {
-  $('btnKeluar').onclick = () => { Backend.keluar().catch(console.error); pesanAkun = null; akunMode = 'masuk'; renderAkun(); };
+  $('btnKeluar').onclick = () => { Backend.keluar().catch(console.error); pesanAkun = null; akunMode = 'masuk'; pilihLokasi = false; renderAkun(); };
+  $('btnPeta').onclick = () => {
+    pilihLokasi = !pilihLokasi;
+    $('btnPeta').textContent = pilihLokasi ? 'Selesai memilih' : 'Pilih di peta';
+    $('f_info').textContent = pilihLokasi ? 'Ketuk titik di peta atau geser pin.' : 'Tekan "Pilih di peta", lalu ketuk titik di peta atau geser pin.';
+  };
+  $('btnTambahAdmin').onclick = async () => {
+    const tombol = $('btnTambahAdmin'); tombol.disabled = true; tombol.textContent = 'Menyimpan...';
+    try {
+      await Backend.tambahDataAwal({ nama: nilai('a_nama'), kabkota: nilai('a_kab'), lokasi: nilai('a_lok'), harga: angka('a_harga'),
+        tarif_jemput: angka('a_tarif') || 0, kapasitas: angka('a_kap'), telepon: nilai('a_tel'), pks_tujuan: nilai('a_pks'), sumber: nilai('a_sumber'),
+        lat: formLok.lat, lng: formLok.lng, selisih_harga: angka('a_harga') - HARGA_ACUAN });
+      pesanAkun = { jenis: 'ok', teks: 'Data awal tersimpan dan langsung tampil di peta.' };
+      pilihLokasi = false; if (pinForm) { map.removeLayer(pinForm); pinForm = null; }
+      formLok = { lat: NaN, lng: NaN, akurasi: null };
+      muatUlang();
+    } catch (e) { tampilPesan('a_pesan', 'err', e.message); tombol.disabled = false; tombol.textContent = 'Simpan data'; return; }
+    renderAkun();
+  };
   const jalankan = async (b, fn) => {
     b.disabled = true;
     try { await fn(); pesanAkun = null; } catch (e) { pesanAkun = { jenis: 'err', teks: e.message }; }
@@ -690,33 +838,46 @@ function pasangAdmin() {
 
 /* ---------- BAGIAN 8: tab panel dan menjalankan program ---------- */
 const TABS = [['t1','p1'], ['t2','p2'], ['t3','p3'], ['t4','p4']];
-TABS.forEach(([b, p]) => $(b).onclick = () => {
-  TABS.forEach(([bb, pp]) => { $(bb).classList.toggle('on', bb === b); $(pp).classList.toggle('on', pp === p); });
+function bukaTab(b) {
+  if (b === tabAktif) return;
+  if (tabAktif === 't1' || tabAktif === 't2') vistaTab[tabAktif] = { c: map.getCenter(), z: map.getZoom() };
+  TABS.forEach(([bb, pp]) => { $(bb).classList.toggle('on', bb === b); $(pp).classList.toggle('on', pp === TABS.find(t => t[0] === b)[1]); });
+  tabAktif = b;
   if (b !== 't3' && pilihLokasi) { pilihLokasi = false; }
+  map.closePopup();
+  terapkanTampilan();
   if (b === 't3') renderAkun();
-  if (b === 't2' && !sudahBukaAnalisis) {        // pertama kali buka tab Analisis: tampilkan hasil utama
-    sudahBukaAnalisis = true;
-    ['batas', 'belum', 'usulan'].forEach(k => setLapisan(k, true));
-    zoomPekanbaru();
+  if (b === 't2' || b === 't1') {
+    const v = vistaTab[b];
+    if (v) map.setView(v.c, v.z);
+    else if (b === 't2') zoomPekanbaru();
   }
-});
-let sudahBukaAnalisis = false;
+}
+TABS.forEach(([b]) => $(b).onclick = () => bukaTab(b));
 
 function muatUlang() {                    // ambil ulang data terverifikasi lalu gambar ulang peta dan analisis
-  rows = Backend.terverifikasi();
+  rows = Backend.terverifikasi(); tandaBelum = tandaBelumVerif();
   perbarui(); analisis();
 }
 // Data di database berubah (oleh pengguna ini atau orang lain): perbarui tampilan
 function sedangMengisi() { const a = document.activeElement; return !!a && $('akun').contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
+let tandaBelum = '';
+const tandaBelumVerif = () => (Backend.belumTerverifikasi ? Backend.belumTerverifikasi() : []).map(p => p.id + p.status + p.lat + p.lng).join('|');
 function saatBerubah(jenis) {
   if (jenis === 'data') muatUlang();
+  else if (tandaBelum !== tandaBelumVerif()) { tandaBelum = tandaBelumVerif(); gambar(); renderLegend(); }
   if ($('p3').classList.contains('on') && !sedangMengisi() && !pilihLokasi) renderAkun();
 }
 
+async function muatAcuan() {
+  const d = await ambil('data/harga_acuan.json');
+  if (d && Number(d.harga) > 0) { HARGA_ACUAN = Number(d.harga); ACUAN_INFO = { periode: d.periode || ACUAN_INFO.periode, sumber: d.sumber || ACUAN_INFO.sumber }; }
+}
 async function init() {
   try {
-    await Promise.all([Backend.init('data/pengepul.geojson'), muatAnalisis()]);
+    await Promise.all([Backend.init('data/pengepul.geojson'), muatAnalisis(), muatAcuan()]);
     rows = Backend.terverifikasi();
+    tandaBelum = tandaBelumVerif();
     isiFilter(); perbarui(); analisis();
     if (rows.length) map.fitBounds(L.latLngBounds(rows.map(p => [p.lat, p.lng])).pad(0.05));
     Backend.onChange(saatBerubah);

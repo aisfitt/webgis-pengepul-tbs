@@ -29,7 +29,7 @@
         </div>
         <div class="lokasi-bar" id="lokasiBar" hidden>
           <span>&#128205; Lokasi kebun sudah dipilih</span>
-          <span class="link" id="btnLokasiLagi">Pakai GPS lagi</span>
+          <span class="aksi-lokasi"><span class="link" id="btnLokasiLagi">Pakai GPS lagi</span> · <span class="link" id="btnLokasiHapus">Batalkan pilihan</span></span>
         </div>
         <details class="lipat" id="lipatKab"><summary>Batasi ke kabupaten/kota (opsional)</summary>
           <select id="filterKab"><option value="">Semua kabupaten/kota</option></select>
@@ -64,7 +64,10 @@
         <p><b>Sumber data:</b> kuesioner pengepul TBS, 17 November 2026 (41 pengepul di 11 kabupaten/kota). Nomor telepon hanya ditampilkan jika pengepul mengizinkan; jika tidak, ditampilkan tanda –.</p>
         <p><b>Hasil analisis (Kota Pekanbaru):</b> pola sebaran pengepul (Average Nearest Neighbor), jangkauan pengepul lewat jalan 2/5/10 km (Service Area), kebun sawit rakyat yang belum terlayani, dan usulan titik pengumpulan baru (Location-Allocation). Dihitung dengan ArcMap 10.8 dan ditampilkan di menu Peta Wilayah.</p>
         <p><b>Penyimpanan data:</b> akun dan data pengepul disimpan di Firebase (Authentication dan Cloud Firestore). Data baru tampil di peta setelah diperiksa tim peneliti.</p>
-        <p><b>Keterbatasan:</b> jarak ke pengepul masih perkiraan (garis lurus × 1,3), bukan jarak rute jalan sebenarnya.</p>
+        <p><b>Jarak:</b> pengepul terdekat disaring dengan rumus Haversine, lalu jarak ke tiap pengepul dihitung sebagai <b>jarak rute jalan</b> memakai layanan routing berbasis OpenStreetMap. Bila layanan itu tidak dapat dihubungi, jarak ditampilkan sebagai perkiraan (garis lurus × 1,3) dan diberi tanda.</p>
+        <p><b>Tanda pada data:</b> harga yang tidak diperbarui lebih dari 7 hari diberi tanda <i>Kedaluwarsa</i>. Titik di luar Kota Pekanbaru diberi label <i>titik sampel</i> karena analisis spasial hanya dilakukan di Kota Pekanbaru. Data yang belum diverifikasi admin tidak tampil untuk petani dan tidak dipakai dalam analisis.</p>
+        <p><b>Keterbatasan:</b> data berasal dari pengepul yang bersedia mengisi kuesioner (bukan seluruh pengepul); kondisi fisik jalan tidak dinilai; harga bergantung pada kedisiplinan pengepul memperbarui data.</p>
+        <div class="qr"><img src="qr-webgis.svg" alt="Kode QR menuju WebGIS"><small>Pindai untuk membuka WebGIS ini di telepon genggam.</small></div>
         <p class="note">Kelompok 2 · Sistem Informasi Geografis Sawit · Politeknik Caltex Riau</p>
       </div>
     </div>

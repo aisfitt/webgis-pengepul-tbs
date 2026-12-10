@@ -12,7 +12,7 @@ service cloud.firestore {
     // Isian yang boleh diubah pengepul pada data usahanya
     function kolomPengepul() {
       return ['nama', 'kabkota', 'lokasi', 'lat', 'lng', 'harga', 'tarif_jemput', 'kapasitas',
-              'selisih_harga', 'tanggal', 'tampil_telepon', 'telepon', 'riwayat', 'status'];
+              'selisih_harga', 'tanggal', 'tampil_telepon', 'telepon', 'riwayat', 'status', 'pks_tujuan'];
     }
     function usahaValid(d) {
       return teks(d.nama, 100) && d.nama.size() > 0
@@ -22,6 +22,7 @@ service cloud.firestore {
         && antara(d.tarif_jemput, 0, 300)
         && antara(d.kapasitas, 1, 1000)
         && antara(d.lat, -1.3, 2.6) && antara(d.lng, 99.9, 105.2)
+        && (d.get('pks_tujuan', null) == null || teks(d.get('pks_tujuan', null), 100))
         && d.selisih_harga is number
         && d.tampil_telepon is bool
         && (d.telepon == null || teks(d.telepon, 20))

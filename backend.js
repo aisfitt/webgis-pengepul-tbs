@@ -79,7 +79,7 @@ const Backend = (() => {
     return cacheBerkas.features.map(f => {
       const p = f.properties, tgl = p.tanggal || hariIni();
       return bersih(Object.assign({}, p, { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
-        tanggal: tgl, tarif_jemput: p.tarif_jemput ?? 0, status: 'terverifikasi', ownerUid: null,
+        tanggal: tgl, tarif_jemput: p.tarif_jemput ?? 0, pks_tujuan: p.pks_tujuan || null, status: 'terverifikasi', ownerUid: null,
         tampil_telepon: !!p.tampil_telepon, telepon: p.tampil_telepon && p.telepon ? String(p.telepon) : null,
         riwayat: [{ tanggal: tgl, harga: p.harga }] }));
     });
@@ -194,6 +194,9 @@ const Backend = (() => {
   const terverifikasi = () => publik.slice();
   const milik = uid => (profil && profil.uid === uid && punyaSaya[0]) || null;
   const sumberBerkas = () => dariBerkas;
+  // Data yang belum terverifikasi/ditolak diberi label di peta, hanya untuk admin (semua) dan pemilik (miliknya sendiri)
+  const belumTerverifikasi = () => !profil ? [] :
+    (profil.role === 'admin' ? semuaData : punyaSaya).filter(r => r.status !== 'terverifikasi' && isFinite(r.lat) && isFinite(r.lng));
 
   function validasi(d) {
     if (!(d.nama || '').trim()) galat('Nama usaha wajib diisi.');
@@ -201,6 +204,7 @@ const Backend = (() => {
     if (!(d.harga >= HARGA.min && d.harga <= HARGA.max)) galat(`Harga beli harus antara Rp${HARGA.min} dan Rp${HARGA.max} per kg.`);
     if (!(d.tarif_jemput >= TARIF.min && d.tarif_jemput <= TARIF.max)) galat(`Biaya jemput harus antara Rp${TARIF.min} dan Rp${TARIF.max} per kg (isi 0 bila tidak menjemput).`);
     if (!(d.kapasitas >= KAP.min && d.kapasitas <= KAP.max)) galat(`Kapasitas harus antara ${KAP.min} dan ${KAP.max} ton/hari.`);
+    if ((d.pks_tujuan || '').length > 100) galat('Nama PKS tujuan maksimal 100 huruf.');
     if (!isFinite(d.lat) || !isFinite(d.lng)) galat('Lokasi belum ditentukan. Gunakan GPS atau pilih titik di peta.');
     const b = BBOX_RIAU;
     if (d.lat < b.latMin || d.lat > b.latMax || d.lng < b.lngMin || d.lng > b.lngMax) galat('Koordinat berada di luar wilayah Provinsi Riau.');
@@ -216,11 +220,14 @@ const Backend = (() => {
     const isi = {
       nama: d.nama.trim(), kabkota: d.kabkota, lokasi: (d.lokasi || '').trim() || d.kabkota,
       lat: Number(d.lat), lng: Number(d.lng), harga: Number(d.harga), tarif_jemput: Number(d.tarif_jemput), kapasitas: Number(d.kapasitas),
+      pks_tujuan: (d.pks_tujuan || '').trim() || null,
       selisih_harga: Number.isFinite(d.selisih_harga) ? Math.round(d.selisih_harga * 100) / 100 : 0,
       tanggal: tgl, tampil_telepon: !!d.tampil_telepon,
       telepon: d.tampil_telepon ? (u.telepon || (lama && lama.telepon) || null) : null,
       riwayat: ((lama && lama.riwayat) || []).concat([{ tanggal: tgl, harga: Number(d.harga) }]).slice(-300)
     };
+    // Jangan kirim kolom pks_tujuan kosong bila dokumen belum punya: aturan Firestore lama (belum di-Publish ulang) menolaknya
+    if (!isi.pks_tujuan && !(lama && lama.pks_tujuan)) delete isi.pks_tujuan;
     if (lama) {
       const lokasiBerubah = Math.abs(lama.lat - isi.lat) > 1e-6 || Math.abs(lama.lng - isi.lng) > 1e-6;
       isi.status = lokasiBerubah ? 'menunggu' : lama.status;           // lokasi baru harus diperiksa ulang admin
@@ -277,6 +284,23 @@ const Backend = (() => {
     await coba(() => db.collection('pengepul').doc(String(id)).update({ status }));
   }
   async function hapus(id) { wajibAdmin(); await coba(() => db.collection('pengepul').doc(String(id)).delete()); }
+  // Admin memasukkan data awal pengepul yang diperoleh dari instansi (dinas, kecamatan, kelurahan)
+  async function tambahDataAwal(d) {
+    wajibAdmin(); validasi(d);
+    const t = (d.telepon || '').replace(/[\s-]/g, '');
+    if (t && !polaTelepon(t)) galat('Nomor telepon tidak valid (contoh 08123456789), atau kosongkan.');
+    const tgl = hariIni();
+    const isi = {
+      nama: d.nama.trim(), kabkota: d.kabkota, lokasi: (d.lokasi || '').trim() || d.kabkota,
+      lat: Number(d.lat), lng: Number(d.lng), harga: Number(d.harga), tarif_jemput: Number(d.tarif_jemput), kapasitas: Number(d.kapasitas),
+      pks_tujuan: (d.pks_tujuan || '').trim() || null,
+      selisih_harga: Number.isFinite(d.selisih_harga) ? Math.round(d.selisih_harga * 100) / 100 : 0,
+      tanggal: tgl, tampil_telepon: !!t, telepon: t || null, sumber: (d.sumber || '').trim() || 'instansi',
+      riwayat: [{ tanggal: tgl, harga: Number(d.harga) }], status: 'terverifikasi', ownerUid: null
+    };
+    const ref = await coba(() => db.collection('pengepul').add(isi));
+    return Object.assign({ id: ref.id }, isi);
+  }
   // Sekali saja: masukkan data kuesioner (data/pengepul.geojson) ke Firestore
   async function imporKuesioner() {
     wajibAdmin();
@@ -291,6 +315,6 @@ const Backend = (() => {
 
   return { init, onChange, daftar, masuk, masukGoogle, simpanProfil, lupaSandi, keluar, pengguna,
            terverifikasi, milik, sumberBerkas, simpan, belumDiklaim, klaimUsaha, klaimSaya, batalKlaim,
-           daftarSemua, daftarKlaim, putuskanKlaim, ubahStatus, hapus, imporKuesioner, BBOX_RIAU };
+           daftarSemua, daftarKlaim, putuskanKlaim, ubahStatus, hapus, imporKuesioner, tambahDataAwal, belumTerverifikasi, BBOX_RIAU };
 })();
 if (typeof module !== 'undefined') module.exports = { Backend };
