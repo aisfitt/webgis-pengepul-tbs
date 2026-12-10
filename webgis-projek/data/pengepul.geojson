@@ -1,0 +1,1235 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.545582,
+     0.473029
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "nama": "Penampungan Sawit Ram Maju Tani",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Kulim",
+    "desa": "Metangor",
+    "lokasi": "Metangor, Kulim",
+    "harga": 2870.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -849.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081268844445",
+    "sumber": "kuesioner",
+    "baris_excel": 2,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.484304,
+     0.574525
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "nama": "Peron Sawit HAMIKA",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Timur",
+    "desa": "Lembah Sari",
+    "lokasi": "Lembah Sari, Rumbai Timur",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 10.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 3,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.92322,
+     1.802129
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "nama": "RAM Sawit SBY",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Rokan Hilir",
+    "kecamatan": "Bangko Pusako",
+    "desa": "Sungai Manasib, Kecamatan Bangko Pusako, Kabupaten Rokan Hilir, Riau",
+    "lokasi": "Sungai Manasib, Kecamatan Bangko Pusako, Kabupaten Rokan Hilir, Riau, Bangko Pusako",
+    "harga": 2950.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 25.0,
+    "selisih_harga": -769.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 4,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.400799,
+     0.634888
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "nama": "Dewi",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Pesisir",
+    "desa": "Tebing Tinggi Okura",
+    "lokasi": "Tebing Tinggi Okura, Rumbai Pesisir",
+    "harga": 2850.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -869.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082391547080",
+    "sumber": "kuesioner",
+    "baris_excel": 5,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.992353,
+     0.970279
+    ]
+   },
+   "properties": {
+    "id": 5,
+    "nama": "RAM SAWIT SIHOL PARDOMUAN",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Tapung Hilir",
+    "desa": "Sekijang",
+    "lokasi": "Sekijang, Tapung Hilir",
+    "harga": 3300.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 15.0,
+    "kapasitas": 1.0,
+    "selisih_harga": -419.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085230762888",
+    "sumber": "kuesioner",
+    "baris_excel": 6,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.457769,
+     0.666078
+    ]
+   },
+   "properties": {
+    "id": 6,
+    "nama": "toko buah butar",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Barat",
+    "desa": "Muara Fajar Timur",
+    "lokasi": "Muara Fajar Timur, Rumbai Barat",
+    "harga": 2950.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 8.0,
+    "selisih_harga": -769.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085271563773",
+    "sumber": "kuesioner",
+    "baris_excel": 7,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.220755,
+     1.198672
+    ]
+   },
+   "properties": {
+    "id": 7,
+    "nama": "RAM SAWIT MARIO",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Rokan Hulu",
+    "kecamatan": "Tambusai",
+    "desa": "Batang Kumu",
+    "lokasi": "Batang Kumu, Tambusai",
+    "harga": 3200.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 10.0,
+    "kapasitas": 1.0,
+    "selisih_harga": -519.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 8,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.396135,
+     0.63934
+    ]
+   },
+   "properties": {
+    "id": 8,
+    "nama": "PERON SAWIT BOBOY",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Barat",
+    "desa": "Muara Fajar",
+    "lokasi": "Muara Fajar, Rumbai Barat",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 8.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085278575517",
+    "sumber": "kuesioner",
+    "baris_excel": 9,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.14437,
+     1.418628
+    ]
+   },
+   "properties": {
+    "id": 9,
+    "nama": "Sawit Rudi",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Bengkalis",
+    "kecamatan": "Mandau",
+    "desa": "Sebangar",
+    "lokasi": "Sebangar, Mandau",
+    "harga": 2900.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -819.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082391696547",
+    "sumber": "kuesioner",
+    "baris_excel": 10,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.945905,
+     1.891636
+    ]
+   },
+   "properties": {
+    "id": 10,
+    "nama": "RAM Sawit SM",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Rokan Hilir",
+    "kecamatan": "Rimba Melintang",
+    "desa": "Lenggadai Hilir",
+    "lokasi": "Lenggadai Hilir, Rimba Melintang",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 27.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082288789455",
+    "sumber": "kuesioner",
+    "baris_excel": 11,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.372655,
+     1.442935
+    ]
+   },
+   "properties": {
+    "id": 11,
+    "nama": "doa ayah ibu zul karnain",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Bengkalis",
+    "kecamatan": "Bengkalis",
+    "desa": "Ketam Putih",
+    "lokasi": "Ketam Putih, Bengkalis",
+    "harga": 2750.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -969.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082287456685",
+    "sumber": "kuesioner",
+    "baris_excel": 12,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.297378,
+     0.42687
+    ]
+   },
+   "properties": {
+    "id": 12,
+    "nama": "RAM sawit famela (timbangan sawit)",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Tambang (perbatasan Tampan/Panam, Kabupaten Kampar)",
+    "desa": "Rimba Panjang",
+    "lokasi": "Rimba Panjang, Tambang (perbatasan Tampan/Panam, Kabupaten Kampar)",
+    "harga": 3050.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 25.0,
+    "selisih_harga": -669.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082289893351",
+    "sumber": "kuesioner",
+    "baris_excel": 13,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.350567,
+     1.681666
+    ]
+   },
+   "properties": {
+    "id": 13,
+    "nama": "SAWIT TAMBAK",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Dumai",
+    "kecamatan": "Dumai Barat",
+    "desa": "Bagan Keladi",
+    "lokasi": "Bagan Keladi, Dumai Barat",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 15.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081268411181",
+    "sumber": "kuesioner",
+    "baris_excel": 14,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.557986,
+     0.672613
+    ]
+   },
+   "properties": {
+    "id": 14,
+    "nama": "Peron Sawit Nuansa Panca Putra",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Siak",
+    "kecamatan": "Tualang",
+    "desa": "Meredan Barat",
+    "lokasi": "Meredan Barat, Tualang",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085263409799",
+    "sumber": "kuesioner",
+    "baris_excel": 15,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.951646,
+     1.763853
+    ]
+   },
+   "properties": {
+    "id": 15,
+    "nama": "Ram Sawit Salimin",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Rokan Hilir",
+    "kecamatan": "Bangko Pusako",
+    "desa": "Bangko Mukti",
+    "lokasi": "Bangko Mukti, Bangko Pusako",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 26.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 16,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.731331,
+     1.939871
+    ]
+   },
+   "properties": {
+    "id": 16,
+    "nama": "MSJ(monita sawit jaya)",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Bengkalis",
+    "kecamatan": "Rupat",
+    "desa": "Parit Kebumen",
+    "lokasi": "Parit Kebumen, Rupat",
+    "harga": 2500.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -1219.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 17,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.400451,
+     0.581947
+    ]
+   },
+   "properties": {
+    "id": 17,
+    "nama": "Peron Sawit Surya",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai",
+    "desa": "Umban Sari",
+    "lokasi": "Umban Sari, Rumbai",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082386594699",
+    "sumber": "kuesioner",
+    "baris_excel": 18,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.400736,
+     0.782661
+    ]
+   },
+   "properties": {
+    "id": 18,
+    "nama": "Peron sawit sitorus minas barat minas siak riau",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Siak",
+    "kecamatan": "Minas",
+    "desa": "Minas Barat",
+    "lokasi": "Minas Barat, Minas",
+    "harga": 3100.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 25.0,
+    "selisih_harga": -619.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081365950851",
+    "sumber": "kuesioner",
+    "baris_excel": 19,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.353049,
+     1.793451
+    ]
+   },
+   "properties": {
+    "id": 19,
+    "nama": "sawit arjuna",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Dumai",
+    "kecamatan": "Sungai Sembilan",
+    "desa": "Lubuk Gaung",
+    "lokasi": "Lubuk Gaung, Sungai Sembilan",
+    "harga": 2950.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 30.0,
+    "kapasitas": 30.0,
+    "selisih_harga": -769.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 20,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.43563,
+     0.646951
+    ]
+   },
+   "properties": {
+    "id": 20,
+    "nama": "Peron Berkah Sawit Abadi (BSA)",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Barat",
+    "desa": "Muara Fajar Timur",
+    "lokasi": "Muara Fajar Timur, Rumbai Barat",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 21,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.747314,
+     0.425908
+    ]
+   },
+   "properties": {
+    "id": 21,
+    "nama": "Peron sawit SNS",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Pelalawan",
+    "kecamatan": "Bandar Sei Kijang",
+    "desa": "Kiyap Jaya",
+    "lokasi": "Kiyap Jaya, Bandar Sei Kijang",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 10.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085320334017",
+    "sumber": "kuesioner",
+    "baris_excel": 22,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.509833,
+     0.519492
+    ]
+   },
+   "properties": {
+    "id": 22,
+    "nama": "pasaribu",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Tenayan Raya",
+    "desa": "Bencah Lesung",
+    "lokasi": "Bencah Lesung, Tenayan Raya",
+    "harga": 2850.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -869.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081929161184",
+    "sumber": "kuesioner",
+    "baris_excel": 23,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.5038,
+     0.518047
+    ]
+   },
+   "properties": {
+    "id": 23,
+    "nama": "Hutapea",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Tenayan Raya",
+    "desa": "Bencah Lesung",
+    "lokasi": "Bencah Lesung, Tenayan Raya",
+    "harga": 2750.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 12.0,
+    "selisih_harga": -969.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 24,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.045753,
+     1.15589
+    ]
+   },
+   "properties": {
+    "id": 24,
+    "nama": "PUGUH NUGROHO",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Bengkalis",
+    "kecamatan": "Siak Kecil",
+    "desa": "Sadar Jaya",
+    "lokasi": "Sadar Jaya, Siak Kecil",
+    "harga": 2750.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -969.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082283494087",
+    "sumber": "kuesioner",
+    "baris_excel": 25,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.579982,
+     -0.287796
+    ]
+   },
+   "properties": {
+    "id": 25,
+    "nama": "RAM muara langsat",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kuantan Singingi",
+    "kecamatan": "Sentajo Raya",
+    "desa": "Muara Langsat",
+    "lokasi": "Muara Langsat, Sentajo Raya",
+    "harga": 3200.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -519.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082389300990",
+    "sumber": "kuesioner",
+    "baris_excel": 26,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.67738,
+     2.085878
+    ]
+   },
+   "properties": {
+    "id": 26,
+    "nama": "Ram sawit panglima muda",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Rokan Hilir",
+    "kecamatan": "Kubu Babussalam",
+    "desa": "Sungai Panji-Panji",
+    "lokasi": "Sungai Panji-Panji, Kubu Babussalam",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 30.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082385749999",
+    "sumber": "kuesioner",
+    "baris_excel": 27,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.440088,
+     0.65897
+    ]
+   },
+   "properties": {
+    "id": 27,
+    "nama": "RAM LINGGA",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Rumbai Barat",
+    "desa": "Rantau Panjang",
+    "lokasi": "Rantau Panjang, Rumbai Barat",
+    "harga": 3200.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 100.0,
+    "selisih_harga": -519.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 28,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.898857,
+     -0.478416
+    ]
+   },
+   "properties": {
+    "id": 28,
+    "nama": "Pengepul Buah Sawit Bapak Siri Cerenti",
+    "jenis": "Toke / pengepul",
+    "kabkota": "Kuantan Singingi",
+    "kecamatan": "Cerenti",
+    "desa": "Sikakak",
+    "lokasi": "Sikakak, Cerenti",
+    "harga": 3250.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 70.0,
+    "selisih_harga": -469.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 29,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.215766,
+     0.417215
+    ]
+   },
+   "properties": {
+    "id": 29,
+    "nama": "Peron sawit varisha",
+    "jenis": "peron",
+    "kabkota": "Kota Pekanbaru",
+    "kecamatan": "Kampar",
+    "desa": "Pematang Kulim",
+    "lokasi": "Pematang Kulim, Kampar",
+    "harga": 3701.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -18.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081371056166",
+    "sumber": "kuesioner",
+    "baris_excel": 30,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.949658,
+     -0.495159
+    ]
+   },
+   "properties": {
+    "id": 30,
+    "nama": "RAM Family Group",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hilir",
+    "kecamatan": "Kempas",
+    "desa": "Kempas Jaya",
+    "lokasi": "Kempas Jaya, Kempas",
+    "harga": 3150.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 80.0,
+    "selisih_harga": -569.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082230745179",
+    "sumber": "kuesioner",
+    "baris_excel": 31,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.416589,
+     -0.231457
+    ]
+   },
+   "properties": {
+    "id": 31,
+    "nama": "RAM SS(Sentra Salim)",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kuantan Singingi",
+    "kecamatan": "Singingi Hilir",
+    "desa": "Muara Bahan",
+    "lokasi": "Muara Bahan, Singingi Hilir",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 100.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082283732126",
+    "sumber": "kuesioner",
+    "baris_excel": 32,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.347772,
+     0.401674
+    ]
+   },
+   "properties": {
+    "id": 32,
+    "nama": "Peron sawit. H.saleh",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Tambang",
+    "desa": "Tarai Bangun",
+    "lokasi": "Tarai Bangun, Tambang",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 100.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 33,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.138277,
+     -0.096485
+    ]
+   },
+   "properties": {
+    "id": 33,
+    "nama": "ram sawit hk group",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Kampar Kiri",
+    "desa": "Sungai Liti",
+    "lokasi": "Sungai Liti, Kampar Kiri",
+    "harga": 3400.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -319.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "085290007216",
+    "sumber": "kuesioner",
+    "baris_excel": 34,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.490921,
+     -0.393253
+    ]
+   },
+   "properties": {
+    "id": 34,
+    "nama": "Ram sawit km",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hulu",
+    "kecamatan": "Rengat Barat",
+    "desa": "Pematang Reba",
+    "lokasi": "Pematang Reba, Rengat Barat",
+    "harga": 3150.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 40.0,
+    "selisih_harga": -569.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081371528971",
+    "sumber": "kuesioner",
+    "baris_excel": 35,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.131775,
+     -0.71786
+    ]
+   },
+   "properties": {
+    "id": 35,
+    "nama": "Ram sawit pak jamin",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hulu",
+    "kecamatan": "Batang Cenaku",
+    "desa": "Talang Bersemi",
+    "lokasi": "Talang Bersemi, Batang Cenaku",
+    "harga": 3200.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 25.0,
+    "kapasitas": 45.0,
+    "selisih_harga": -519.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082284464251",
+    "sumber": "kuesioner",
+    "baris_excel": 36,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.362421,
+     0.473098
+    ]
+   },
+   "properties": {
+    "id": 36,
+    "nama": "Peron Sawit Barokah",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Tapung",
+    "desa": "Bencah Kelubi",
+    "lokasi": "Bencah Kelubi, Tapung",
+    "harga": 3100.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 40.0,
+    "kapasitas": 30.0,
+    "selisih_harga": -619.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 37,
+    "dalam_pekanbaru": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.146529,
+     -0.490867
+    ]
+   },
+   "properties": {
+    "id": 37,
+    "nama": "RAM BS (BERKAH SAWIT) GROUP",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hulu",
+    "kecamatan": "Rakit Kulim",
+    "desa": "Lubuk Sitarak",
+    "lokasi": "Lubuk Sitarak, Rakit Kulim",
+    "harga": 2950.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 15.0,
+    "selisih_harga": -769.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082223995739",
+    "sumber": "kuesioner",
+    "baris_excel": 38,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.633055,
+     -0.722959
+    ]
+   },
+   "properties": {
+    "id": 38,
+    "nama": "SIBORO",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hulu",
+    "kecamatan": "Batang Gangsal",
+    "desa": "Talang Lakat",
+    "lokasi": "Talang Lakat, Batang Gangsal",
+    "harga": 2850.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 30.0,
+    "kapasitas": 25.0,
+    "selisih_harga": -869.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": false,
+    "telepon": null,
+    "sumber": "kuesioner",
+    "baris_excel": 39,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.312591,
+     -0.323673
+    ]
+   },
+   "properties": {
+    "id": 39,
+    "nama": "Peron RAMP Tani Raya (RAM Sawit)",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Indragiri Hulu",
+    "kecamatan": "Lirik",
+    "desa": "Gudang Batu",
+    "lokasi": "Gudang Batu, Lirik",
+    "harga": 2800.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 0.0,
+    "kapasitas": 25.0,
+    "selisih_harga": -919.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082169199666",
+    "sumber": "kuesioner",
+    "baris_excel": 40,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.062911,
+     0.518012
+    ]
+   },
+   "properties": {
+    "id": 40,
+    "nama": "RAM TBS DAMAN",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Bangkinang Kota",
+    "desa": "Suka Mulya",
+    "lokasi": "Suka Mulya, Bangkinang Kota",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 50.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "082185166844",
+    "sumber": "kuesioner",
+    "baris_excel": 41,
+    "dalam_pekanbaru": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.093734,
+     0.858679
+    ]
+   },
+   "properties": {
+    "id": 41,
+    "nama": "Ram CV Rahmat Jaya",
+    "jenis": "Loading ramp (RAM)",
+    "kabkota": "Kampar",
+    "kecamatan": "Tapung Hilir",
+    "desa": "Sekijang",
+    "lokasi": "Sekijang, Tapung Hilir",
+    "harga": 3000.0,
+    "tanggal": "2026-11-17",
+    "tarif_jemput": 50.0,
+    "kapasitas": 20.0,
+    "selisih_harga": -719.99,
+    "harga_acuan": 3719.99,
+    "tampil_telepon": true,
+    "telepon": "081365618883",
+    "sumber": "kuesioner",
+    "baris_excel": 42,
+    "dalam_pekanbaru": false
+   }
+  }
+ ]
+}
